@@ -1,0 +1,72 @@
+// OpenClaw configuration for Hugging Face cloud deployment
+// Docs: https://docs.openclaw.ai/gateway/configuration
+{
+  // ── Agent identity ──────────────────────────────────────────────────────────
+  agent: {
+    // Use HF Inference API (OpenAI-compatible endpoint) with Gemma 4
+    // Free tier — no credit card required
+    model: "huggingface/google/gemma-3-27b-it",
+  },
+
+  // ── Gateway settings ────────────────────────────────────────────────────────
+  gateway: {
+    // Replit forwards external traffic to this port
+    port: 7860,
+  },
+
+  // ── Telegram channel ─────────────────────────────────────────────────────────
+  channels: {
+    telegram: {
+      // Loaded from TELEGRAM_BOT_TOKEN env var (HF Space Secret)
+      botToken: "${TELEGRAM_BOT_TOKEN}",
+
+      // Only you can talk to the agent
+      allowFrom: ["${TELEGRAM_CHAT_ID}"],
+
+      // Use webhook (start.sh registers it automatically using REPLIT_DEV_DOMAIN)
+      webhookUrl: "https://${REPLIT_DEV_DOMAIN}/telegram-webhook",
+      webhookSecret: "${TELEGRAM_WEBHOOK_SECRET}",
+    },
+  },
+
+  // ── Model providers ───────────────────────────────────────────────────────────
+  providers: {
+    huggingface: {
+      // Loaded from HF_TOKEN env var (HF Space Secret)
+      apiKey: "${HF_TOKEN}",
+      // HF Inference API base URL (OpenAI-compatible)
+      baseUrl: "https://router.huggingface.co/hf-inference/v1",
+    },
+  },
+
+  // ── Agent tools — enable file + system access ─────────────────────────────────
+  agents: {
+    defaults: {
+      // Workspace where agent reads/writes files (persists across Repl restarts)
+      workspace: "/home/user/.openclaw/workspace",
+
+      tools: {
+        // File tools — lets agent read, write, edit files in workspace
+        read: { enabled: true },
+        write: { enabled: true },
+        edit: { enabled: true },
+
+        // Bash — lets agent run shell commands: curl, wget, git, python3, etc.
+        // This is what gives the agent the power to download & manipulate files
+        bash: { enabled: true },
+
+        // Session tools for memory within a conversation
+        sessions: { enabled: true },
+
+        // Web search (uses agent's built-in web access via bash/curl)
+        browser: { enabled: false }, // Disabled — no GUI in HF container
+      },
+
+      // Sandbox: run bash in a sandboxed context for non-main sessions
+      // For your personal single-user setup, this is relaxed
+      sandbox: {
+        mode: "off",
+      },
+    },
+  },
+}

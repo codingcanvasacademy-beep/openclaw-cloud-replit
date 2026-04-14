@@ -1,0 +1,24 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# .gitignore
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Never commit real secrets
+.env
+.env.local
+.env.*.local
+
+# Node
+node_modules/
+npm-debug.log*
+
+# OpenClaw local data
+.openclaw/credentials/
+.openclaw/temp/
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Planning docs are tracked (commit_docs = true)
+# If you want to exclude them: uncomment the line below
+# .planning/
